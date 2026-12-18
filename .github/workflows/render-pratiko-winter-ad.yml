@@ -2,6 +2,11 @@ name: Render PRATIKO Winter Ad
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/render-pratiko-winter-ad.yml'
+      - 'winter-ad/**'
 
 permissions:
   contents: read
