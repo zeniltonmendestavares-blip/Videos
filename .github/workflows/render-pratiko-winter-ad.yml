@@ -1,0 +1,49 @@
+name: Render PRATIKO Winter Ad
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: winter-ad/package-lock.json
+
+      - name: Install dependencies
+        working-directory: winter-ad
+        run: npm install
+
+      - name: Download generated scenes
+        working-directory: winter-ad
+        run: |
+          mkdir -p public/scenes
+          curl -L --fail --retry 3 "${SCENE_ONE_URL}" -o public/scenes/christmas-market.mp4
+          curl -L --fail --retry 3 "${SCENE_TWO_URL}" -o public/scenes/dinner-date.mp4
+        env:
+          SCENE_ONE_URL: https://cdn.leonardo.ai/users/82a8facd-3957-4fb4-b3b2-b4e77b0307fb/generations/1f1fa4fa-2b66-69a0-a740-15963a25d916/hailuo-03_Photorealistic_premium-but-believable_UGC_fashion_footage_vertical_9_16_5_second-0.mp4
+          SCENE_TWO_URL: https://cdn.leonardo.ai/users/82a8facd-3957-4fb4-b3b2-b4e77b0307fb/generations/1f1fa501-25f5-6000-84dd-7057234fdd90/hailuo-03_Photorealistic_premium-but-believable_UGC_fashion_footage_vertical_9_16._Continu-0.mp4
+
+      - name: Render MP4
+        working-directory: winter-ad
+        run: npm run render
+
+      - name: Upload rendered video
+        uses: actions/upload-artifact@v4
+        with:
+          name: pratiko-winter-ad-mp4
+          path: winter-ad/out/pratiko-winter-ad.mp4
+          if-no-files-found: error
+          retention-days: 14
