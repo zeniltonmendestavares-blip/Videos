@@ -1,0 +1,14 @@
+import React from "react";
+import {Composition} from "remotion";
+import {CorridorDemo} from "./CorridorDemo";
+
+export const RemotionRoot: React.FC = () => (
+  <Composition
+    id="CorridorDemo"
+    component={CorridorDemo}
+    durationInFrames={300}
+    fps={30}
+    width={1080}
+    height={1920}
+  />
+);

@@ -1,0 +1,43 @@
+name: Render Remotion 3D Demo
+
+on:
+  push:
+    branches:
+      - remotion-3d-engine
+    paths:
+      - "remotion-3d/**"
+      - ".github/workflows/render-remotion-3d-demo.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: remotion-3d
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: remotion-3d/package.json
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Render 3D composition
+        run: npx remotion render src/index.ts CorridorDemo out/corridor-demo.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p
+      - name: Upload MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: remotion-3d-corridor-demo
+          path: remotion-3d/out/corridor-demo.mp4
+          if-no-files-found: error
+          retention-days: 14
