@@ -9,7 +9,7 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["react", "react-dom"]
+    "types": ["react"]
   },
   "include": ["src"]
 }
