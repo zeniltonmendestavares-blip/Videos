@@ -1,4 +1,4 @@
-name: Render Remotion 3D Demo
+name: Render Remotion 3D Compositions
 
 on:
   push:
@@ -34,6 +34,15 @@ jobs:
         run: npm run typecheck
       - name: Render 3D composition
         run: npx remotion render src/index.ts CorridorDemo out/corridor-demo.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --gl=swangle
+      - name: Render 70-second reference reconstruction
+        run: npx remotion render src/index.ts OriginalRebuild out/original-rebuild.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --gl=swangle
+      - name: Upload 70-second reconstruction
+        uses: actions/upload-artifact@v4
+        with:
+          name: original-3d-reconstruction
+          path: remotion-3d/out/original-rebuild.mp4
+          if-no-files-found: error
+          retention-days: 14
       - name: Upload MP4
         uses: actions/upload-artifact@v4
         with:
