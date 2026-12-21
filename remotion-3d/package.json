@@ -3,10 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "description": "Deterministic cinematic 3D scene rendered with Remotion and React Three Fiber",
-  "engines": { "node": ">=20.19.0" },
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "render": "remotion render src/index.ts CorridorDemo out/corridor-demo.mp4",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "render-original": "remotion render src/index.ts OriginalRebuild out/original-rebuild.mp4"
   },
   "dependencies": {
     "@remotion/cli": "4.0.550",
