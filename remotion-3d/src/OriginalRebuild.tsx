@@ -58,7 +58,7 @@ const Cup=({f,moon=false}:{f:number;moon?:boolean})=><group position={[0,.1,-1.7
  <mesh position={[.68,-.08,0]} rotation={[Math.PI/2,0,0]}><torusGeometry args={[.27,.075,12,40]}/><meshStandardMaterial color="#e8e8d8"/></mesh>
 </group>;
 
-const Files=({f,done=false}:{f:number;done?:boolean})=><group position={[0,.05,-1.7]} rotation={[0,Math.sin(f*.016)*.1,0}>
+const Files=({f,done=false}:{f:number;done?:boolean})=><group position={[0,.05,-1.7]} rotation={[0,Math.sin(f*.016)*.1,0]}>
  {["index.html","headline.js","cup.js","beans.js","menu.js"].map((n,i)=><group key={n} position={[0,1.15-i*.57,0]}>
   <mesh><boxGeometry args={[3.65,.43,.12]}/><meshStandardMaterial color={done?"#a6ef38":"#e8e6d9"}/></mesh>
   <mesh position={[-1.25,0,.08]}><boxGeometry args={[.2,.2,.04]}/><meshBasicMaterial color={done?"#1c5e1d":"#26353a"}/></mesh>
