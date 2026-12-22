@@ -1,152 +1,160 @@
 import React from "react";
 import {ThreeCanvas} from "@remotion/three";
-import {interpolate, useCurrentFrame, useVideoConfig, Easing} from "remotion";
+import {interpolate,useCurrentFrame,useVideoConfig,Easing} from "remotion";
 
-const clamp = {extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const};
-const green = "#83ff35";
-const lime = "#b5ff3b";
-const dark = "#05080b";
+const G="#b7ff32",D="#030608",cl={extrapolateLeft:"clamp" as const,extrapolateRight:"clamp" as const};
+const glow=(c=G)=><meshStandardMaterial color={c} emissive={c} emissiveIntensity={1.8} metalness={.5} roughness={.25}/>;
+const metal=(c="#202b30")=><meshStandardMaterial color={c} metalness={.8} roughness={.24}/>;
 
-const Metal = ({color = "#26313a", emissive = "#000000", intensity = 0}: {color?: string; emissive?: string; intensity?: number}) => (
-  <meshStandardMaterial color={color} metalness={0.82} roughness={0.24} emissive={emissive} emissiveIntensity={intensity}/>
-);
+const Hall=({f}:{f:number})=><>
+ <color attach="background" args={[D]}/><fog attach="fog" args={["#050a0d",12,34]}/>
+ <ambientLight intensity={.5}/><directionalLight position={[3,7,5]} intensity={1.7}/>
+ <pointLight position={[0,3,-5]} intensity={28} distance={22} color="#9cff32"/>
+ <mesh rotation={[-Math.PI/2,0,0]} position={[0,-2.45,-8]}><planeGeometry args={[15,40]}/><meshStandardMaterial color="#090f12" metalness={.5}/></mesh>
+ {Array.from({length:18},(_,i)=><mesh key={"f"+i} position={[0,-2.42,3-i*1.65]}><boxGeometry args={[12,.018,.025]}/><meshBasicMaterial color="#9aff31" transparent opacity={.3}/></mesh>)}
+ {[-1,1].map(side=><group key={side}>
+  {Array.from({length:14},(_,i)=><mesh key={i} position={[side*3.3,0,2-i*1.85]}><boxGeometry args={[.055,5.1,.07]}/><meshBasicMaterial color="#dce8e7" transparent opacity={.68}/></mesh>)}
+ </group>)}
+ {Array.from({length:12},(_,i)=><mesh key={"c"+i} position={[0,2.55,2-i*1.9]}><boxGeometry args={[6.3,.055,.09]}/><meshBasicMaterial color="#dce8e7" transparent opacity={.7+Math.sin(f*.08)*.1}/></mesh>)}
+</>;
 
-const Ring = ({radius, tube = 0.06, color = green, rotation = [0, 0, 0] as [number, number, number]}: {radius: number; tube?: number; color?: string; rotation?: [number, number, number]}) => (
-  <mesh rotation={rotation}><torusGeometry args={[radius, tube, 16, 96]}/><meshStandardMaterial color={color} emissive={color} emissiveIntensity={2.2} metalness={0.55} roughness={0.2}/></mesh>
-);
-
-const Presenter = ({frame}: {frame: number}) => {
-  const bob = Math.sin(frame * 0.075) * 0.045;
-  return <group position={[0, -2.05 + bob, 2.2]} scale={0.9}>
-    <mesh position={[0, -0.5, 0]}><capsuleGeometry args={[0.48, 1.05, 5, 12]}/><meshStandardMaterial color="#f0f0eb" roughness={0.85}/></mesh>
-    <mesh position={[0, 0.72, 0]}><sphereGeometry args={[0.47, 24, 24]}/><meshStandardMaterial color="#d99570" roughness={0.8}/></mesh>
-    <mesh position={[0, 1.03, -0.04]} scale={[1.02, 0.55, 1]}><sphereGeometry args={[0.47, 20, 16]}/><meshStandardMaterial color="#6d3d28" roughness={0.95}/></mesh>
-    <mesh position={[-0.17, 0.77, 0.405]}><sphereGeometry args={[0.035, 10, 10]}/><meshBasicMaterial color="#171717"/></mesh>
-    <mesh position={[0.17, 0.77, 0.405]}><sphereGeometry args={[0.035, 10, 10]}/><meshBasicMaterial color="#171717"/></mesh>
-    <mesh position={[0, 0.57, 0.43]} rotation={[0, 0, Math.PI]}><torusGeometry args={[0.1, 0.018, 8, 24, Math.PI]}/><meshBasicMaterial color="#713e32"/></mesh>
-    <mesh position={[-0.62, -0.15, 0]} rotation={[0, 0, -0.28 + Math.sin(frame * .08) * .18]}><capsuleGeometry args={[0.12, 0.68, 4, 8]}/><meshStandardMaterial color="#d99570"/></mesh>
-    <mesh position={[0.62, -0.15, 0]} rotation={[0, 0, 0.28 - Math.sin(frame * .08) * .18]}><capsuleGeometry args={[0.12, 0.68, 4, 8]}/><meshStandardMaterial color="#d99570"/></mesh>
-  </group>;
-};
-
-const InstallWheel = ({frame}: {frame: number}) => <group position={[0, 0.15, -1.6]} rotation={[0, 0, Math.sin(frame * .012) * .035]}>
-  <mesh rotation={[0, 0, Math.PI / 6]}><cylinderGeometry args={[2.05, 2.05, .42, 6, 1]}/><Metal color="#303b43"/></mesh>
-  <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[1.86, .12, 18, 96]}/><Metal color="#9aa5a9"/></mesh>
-  {[0, 1, 2].map((n) => {const a = -Math.PI / 2 + n * Math.PI * 2 / 3; return <group key={n} position={[Math.cos(a) * 1.08, Math.sin(a) * 1.08, .28]}>
-    <mesh><cylinderGeometry args={[.43, .48, .16, 48]}/><Metal color="#a6b0a7"/></mesh>
-    <mesh position={[0, 0, .1]}><cylinderGeometry args={[.34, .34, .12, 48]}/><meshStandardMaterial color={lime} emissive={green} emissiveIntensity={1.7}/></mesh>
-    <mesh position={[0, 0, .18]}><sphereGeometry args={[.2, 24, 16]}/><meshBasicMaterial color="#e5ffc1"/></mesh>
-  </group>;})}
-  {[0, 1, 2].map((n) => {const a = -Math.PI / 2 + n * Math.PI * 2 / 3 + Math.PI / 3; return <mesh key={n} position={[Math.cos(a) * 1.08, Math.sin(a) * 1.08, .24]}><cylinderGeometry args={[.34, .38, .18, 48]}/><meshStandardMaterial color="#05090b" metalness={.6} roughness={.28}/></mesh>;})}
-  <mesh position={[0, 0, .32]}><cylinderGeometry args={[.18, .2, .15, 32]}/><Metal color="#89948d"/></mesh>
+const Guy=({f,g=1}:{f:number;g?:number})=><group position={[0,-2.17,2.1]} scale={.78}>
+ <mesh position={[0,-.55,0]}><capsuleGeometry args={[.49,.95,6,12]}/><meshStandardMaterial color="#f1f1e9"/></mesh>
+ <mesh position={[0,.58,.02]}><sphereGeometry args={[.48,32,24]}/><meshStandardMaterial color="#e2a17c"/></mesh>
+ <mesh position={[0,.91,-.06]} scale={[1.02,.58,1]}><sphereGeometry args={[.47,28,20]}/><meshStandardMaterial color="#75452e"/></mesh>
+ <mesh position={[0,.34,.27]} scale={[.82,.52,.45]}><sphereGeometry args={[.38,24,16]}/><meshStandardMaterial color="#98563d"/></mesh>
+ {[-.16,.16].map(x=><mesh key={x} position={[x,.62,.44]}><sphereGeometry args={[.04,12,12]}/><meshBasicMaterial color="#151719"/></mesh>)}
+ <mesh position={[0,.49,.455]}><sphereGeometry args={[.045,12,12]}/><meshStandardMaterial color="#bd7958"/></mesh>
+ <mesh position={[0,.27,.39]} rotation={[0,0,Math.PI]}><torusGeometry args={[.12,.025,8,24,Math.PI]}/><meshBasicMaterial color="#f7d8c8"/></mesh>
+ {[-1,1].map((s)=><group key={s} position={[s*.55,-.12,0]} rotation={[0,0,(g===1?s*.65:s*-.6)+Math.sin(f*.09)*.12]}>
+  <mesh position={[0,-.38,0]}><capsuleGeometry args={[.115,.65,4,8]}/><meshStandardMaterial color="#e2a17c"/></mesh>
+  <mesh position={[0,-.78,.02]}><sphereGeometry args={[.13,12,12]}/><meshStandardMaterial color="#e2a17c"/></mesh>
+ </group>)}
 </group>;
 
-const WebsitePanel = ({frame}: {frame: number}) => <group position={[0, .25, -2.4]} rotation={[0, Math.sin(frame * .01) * .1, 0]}>
-  <mesh><boxGeometry args={[5.5, 3.5, .16]}/><meshStandardMaterial color="#e7e8e8" roughness={.6}/></mesh>
-  <mesh position={[0, 1.68, .095]}><boxGeometry args={[5.5, .22, .025]}/><meshStandardMaterial color="#151b21"/></mesh>
-  <mesh position={[-2.25, 1.68, .12]}><sphereGeometry args={[.045, 12, 12]}/><meshBasicMaterial color="#ff5959"/></mesh>
-  <mesh position={[-2.08, 1.68, .12]}><sphereGeometry args={[.045, 12, 12]}/><meshBasicMaterial color="#ffd45c"/></mesh>
-  <mesh position={[-1.91, 1.68, .12]}><sphereGeometry args={[.045, 12, 12]}/><meshBasicMaterial color="#74e88b"/></mesh>
-  <mesh position={[0, -.05, .11]}><circleGeometry args={[.42, 48]}/><meshBasicMaterial color="#10151b"/></mesh>
-  {Array.from({length: 12}, (_, i) => <mesh key={i} position={[0, -.05, .12]} rotation={[0, 0, i * Math.PI / 6]}><boxGeometry args={[.035, 1.55, .02]}/><meshBasicMaterial color="#1b222a"/></mesh>)}
-  <mesh position={[0, -1.22, .12]}><boxGeometry args={[3.9, .06, .02]}/><meshBasicMaterial color="#b4b8ba"/></mesh>
+const Gpu=({f}:{f:number})=><group position={[0,.15,-1.7]} rotation={[.05,Math.sin(f*.018)*.16,-.08]}>
+ <mesh><boxGeometry args={[3.7,1.35,.42]}/>{metal("#172229")}</mesh>
+ {[-1.05,1.05].map((x,i)=><group key={i} position={[x,0,.28]}>
+  <mesh><cylinderGeometry args={[.48,.48,.12,48]}/>{metal("#11191e")}</mesh>
+  <mesh rotation={[Math.PI/2,0,f*.04+i]}><torusGeometry args={[.39,.035,8,48]}/>{glow()}</mesh>
+  {Array.from({length:7},(_,n)=><mesh key={n} position={[Math.cos(n*Math.PI*2/7)*.23,Math.sin(n*Math.PI*2/7)*.23,.09]}><boxGeometry args={[.055,.34,.025]}/>{glow("#a6c58e")}</mesh>)}
+ </group>)}
+ <mesh position={[0,0,.36]}><boxGeometry args={[.78,.6,.08]}/>{glow("#a4ff35")}</mesh>
 </group>;
 
-const CupMachine = ({frame}: {frame: number}) => <group position={[0, .1, -2.2]} rotation={[0, frame * .002, 0]}>
-  <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[1.82, .13, 20, 100]}/><Metal color="#8c9a8b"/></mesh>
-  <mesh position={[0, -.1, .05]}><cylinderGeometry args={[1.35, 1.35, .2, 64]}/><meshStandardMaterial color="#111a16" metalness={.65} roughness={.25}/></mesh>
-  {Array.from({length: 72}, (_, i) => {const a = i * Math.PI * 2 / 72; const r = .55 + (i % 6) * .115; const h = .2 + (i % 5) * .045; const c = i % 13 === 0 ? "#ff4b3e" : lime; return <mesh key={i} position={[Math.cos(a) * r, .18 + h / 2, Math.sin(a) * r]}><cylinderGeometry args={[.025, .04, h, 8]}/><meshStandardMaterial color={c} emissive={c} emissiveIntensity={1.4}/></mesh>;})}
-  <mesh position={[0, -.35, .1]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[.34, .34, 2.4, 48]}/><meshStandardMaterial color="#f2f1e8" metalness={.15} roughness={.32}/></mesh>
+const Chip=({f}:{f:number})=><group position={[0,.12,-1.6]} rotation={[.18,f*.012,0]}>
+ <mesh><boxGeometry args={[2.8,2.35,.48]}/><meshStandardMaterial color="#9dff23" emissive="#4a9d0b" emissiveIntensity={.5} metalness={.62}/></mesh>
+ <mesh position={[0,0,.26]}><boxGeometry args={[2.5,2.05,.08]}/>{metal("#11191b")}</mesh>
+ <mesh position={[0,0,.32]}><boxGeometry args={[1.65,1.45,.06]}/>{glow("#baff32")}</mesh>
+ {Array.from({length:9},(_,i)=><mesh key={i} position={[-1.28+i*.32,0,.1]}><boxGeometry args={[.055,2.55,.09]}/>{glow("#b9ff51")}</mesh>)}
+ <mesh position={[0,0,.4]}><torusGeometry args={[.62,.035,8,48]}/>{glow("#d7ff86")}</mesh>
 </group>;
 
-const DataTunnel = ({frame}: {frame: number}) => <group position={[0, 0, -3]}>
-  {Array.from({length: 17}, (_, i) => <group key={i} position={[0, 0, -i * 1.5]}>
-    <mesh position={[0, 0, 0]}><boxGeometry args={[7.5, .035, .035]}/><meshBasicMaterial color="#74ff38"/></mesh>
-    {Array.from({length: 12}, (_, j) => <mesh key={j} position={[-3.4 + j * .62, Math.sin(frame * .04 + i + j) * .35, 0]}><boxGeometry args={[.035, .6 + ((i + j) % 4) * .2, .035]}/><meshBasicMaterial color={j % 3 === 0 ? "#d9ffad" : "#51d92a"}/></mesh>)}
-  </group>)}
+const Cup=({f,moon=false}:{f:number;moon?:boolean})=><group position={[0,.1,-1.7]} rotation={[0,Math.sin(f*.02)*.12,0]}>
+ {moon&&<mesh rotation={[-Math.PI/2,0,0]} position={[0,-1.3,0]}><sphereGeometry args={[2.6,32,16,0,Math.PI*2,0,Math.PI/2]}/><meshStandardMaterial color="#5d6268"/></mesh>}
+ <mesh position={[0,-.15,0]}><cylinderGeometry args={[.58,.72,1.65,48]}/><meshStandardMaterial color="#e8e8d8"/></mesh>
+ <mesh position={[0,-.15,.015]}><cylinderGeometry args={[.61,.66,.72,48]}/><meshStandardMaterial color="#b9a26e"/></mesh>
+ <mesh position={[0,.72,0]}><cylinderGeometry args={[.62,.62,.18,48]}/>{glow("#8ee522")}</mesh>
+ <mesh position={[.68,-.08,0]} rotation={[Math.PI/2,0,0]}><torusGeometry args={[.27,.075,12,40]}/><meshStandardMaterial color="#e8e8d8"/></mesh>
 </group>;
 
-const ServerAisle = ({frame}: {frame: number}) => <group position={[0, 0, -1]}>
-  {[-1, 1].map((side) => <group key={side} position={[side * 2.2, 0, 0]}>
-    {Array.from({length: 6}, (_, i) => <group key={i} position={[0, 0, -i * 1.45]}>
-      <mesh position={[0, 1.1, 0]}><boxGeometry args={[1.15, 2.25, .75]}/><Metal color="#18232a"/></mesh>
-      {Array.from({length: 7}, (_, j) => <mesh key={j} position={[0, .25 + j * .25, .39]}><boxGeometry args={[.92, .035, .035]}/><meshBasicMaterial color={j % 3 === 0 ? "#a5ff48" : "#40515a"}/></mesh>)}
-      {Array.from({length: 8}, (_, j) => <mesh key={j} position={[-.38 + (j % 4) * .25, .38 + Math.floor(j / 4) * .5, .42]}><sphereGeometry args={[.035, 8, 8]}/><meshBasicMaterial color={j % 3 === 0 ? green : "#d4e4e6"}/></mesh>)}
-    </group>)}
-  </group>)}
-  <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.25, -4]}><planeGeometry args={[4.2, 18]}/><meshStandardMaterial color="#151b20" metalness={.7} roughness={.3}/></mesh>
+const Files=({f,done=false}:{f:number;done?:boolean})=><group position={[0,.05,-1.7]} rotation={[0,Math.sin(f*.016)*.1,0}>
+ {["index.html","headline.js","cup.js","beans.js","menu.js"].map((n,i)=><group key={n} position={[0,1.15-i*.57,0]}>
+  <mesh><boxGeometry args={[3.65,.43,.12]}/><meshStandardMaterial color={done?"#a6ef38":"#e8e6d9"}/></mesh>
+  <mesh position={[-1.25,0,.08]}><boxGeometry args={[.2,.2,.04]}/><meshBasicMaterial color={done?"#1c5e1d":"#26353a"}/></mesh>
+  <mesh position={[.25,0,.09]}><boxGeometry args={[1.45,.035,.025]}/><meshBasicMaterial color={done?"#285c23":"#71807e"}/></mesh>
+ </group>)}
 </group>;
 
-const Laptop = ({frame}: {frame: number}) => <group position={[0, -.35, -1.7]} rotation={[-.12, Math.sin(frame * .008) * .08, 0]}>
-  <mesh position={[0, -.6, .25]} rotation={[-.1, 0, 0]}><boxGeometry args={[4.5, .16, 2.6]}/><Metal color="#87939a"/></mesh>
-  <mesh position={[0, .55, -.95]} rotation={[.08, 0, 0]}><boxGeometry args={[4.5, 2.7, .14]}/><Metal color="#9ca7a9"/></mesh>
-  <mesh position={[0, .55, -.86]}><planeGeometry args={[4.18, 2.35]}/><meshBasicMaterial color="#070d12"/></mesh>
-  {Array.from({length: 8}, (_, i) => <mesh key={i} position={[-1.55 + (i % 4) * 1.03, .15 + Math.floor(i / 4) * .78, -.77]}><boxGeometry args={[.8, .52, .015]}/><meshBasicMaterial color={["#1e3c31", "#293b4b", "#38432a", "#24333c"][i % 4]}/></mesh>)}
-  <mesh position={[0, .55, -.75]}><ringGeometry args={[.28, .34, 48]}/><meshBasicMaterial color={green}/></mesh>
+const Lens=({f,fixed=false}:{f:number;fixed?:boolean})=><group position={[0,.1,-1.6]} rotation={[0,0,Math.sin(f*.02)*.08]}>
+ <mesh><torusGeometry args={[1.22,.13,18,96]}/>{metal("#b8c2c2")}</mesh>
+ <mesh position={[0,0,-.02]}><circleGeometry args={[1.1,48]}/><meshBasicMaterial color="#0b1115"/></mesh>
+ {Array.from({length:8},(_,i)=><mesh key={i} position={[-.7+(i%4)*.46,-.7+Math.floor(i/4)*.75,.05]}><boxGeometry args={[.4,.65,.025]}/><meshBasicMaterial color={fixed?"#73e42c":i%2?"#a31572":"#eb3e9b"}/></mesh>)}
+ <mesh position={[.85,-.95,.05]} rotation={[0,0,-.68]}><capsuleGeometry args={[.13,.95,4,8]}/>{metal("#c6d0d0")}</mesh>
 </group>;
 
-const SceneWorld = ({frame, second}: {frame: number; second: number}) => {
-  const visible = (a: number, b: number) => second >= a && second < b;
-  return <>
-    <color attach="background" args={[dark]}/>
-    <fog attach="fog" args={["#071016", 8, 28]}/>
-    <ambientLight intensity={.45}/>
-    <directionalLight position={[4, 7, 5]} intensity={1.6} color="#d7f6d2"/>
-    <pointLight position={[-4, 3, 1]} intensity={30} distance={13} color="#6dff32"/>
-    <pointLight position={[4, 2, -4]} intensity={22} distance={15} color="#4b8dff"/>
-    {visible(0, 10) && <InstallWheel frame={frame}/>}
-    {visible(10, 20) && <WebsitePanel frame={frame}/>}
-    {visible(20, 30) && <DataTunnel frame={frame}/>}
-    {visible(30, 40) && <CupMachine frame={frame}/>}
-    {visible(40, 45) && <DataTunnel frame={frame}/>}
-    {visible(45, 55) && <ServerAisle frame={frame}/>}
-    {visible(55, 65) && <Laptop frame={frame}/>}
-    {visible(65, 70.1) && <WebsitePanel frame={frame}/>}
-    <Presenter frame={frame}/>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2.65, -4]}><planeGeometry args={[30, 40]}/><meshStandardMaterial color="#080d10" metalness={.45} roughness={.55}/></mesh>
-  </>;
-};
+const Neural=({f}:{f:number})=><group position={[0,.15,-1.8]} rotation={[f*.004,f*.01,0]}>
+ <mesh><sphereGeometry args={[1.2,32,24]}/><meshBasicMaterial color="#74e21f" wireframe transparent opacity={.18}/></mesh>
+ {Array.from({length:100},(_,i)=>{const y=1-2*(i+.5)/100,r=Math.sqrt(1-y*y),a=i*2.399;return <mesh key={i} position={[Math.cos(a)*r*1.25,y*1.25,Math.sin(a)*r*1.25]}><sphereGeometry args={[.035,8,8]}/><meshBasicMaterial color={i%8===0?"#e6ffac":G}/></mesh>})}
+</group>;
 
-const captionFor = (s: number) => {
-  if (s < 5) return {eyebrow: "A NEW WAY TO BUILD", title: "FROM IDEA TO DIGITAL WORLD", sub: "A visual journey through the system"};
-  if (s < 10) return {eyebrow: "INSTALL", title: "THREE SIMPLE STEPS", sub: "A clear process. A powerful result."};
-  if (s < 20) return {eyebrow: "WEBSITE BUILDER", title: "TURN IT INTO A WHOLE WEBSITE", sub: "From a simple concept to a complete experience"};
-  if (s < 30) return {eyebrow: "AUTOMATION", title: "LET THE SYSTEM DO THE WORK", sub: "Code, structure and data working together"};
-  if (s < 40) return {eyebrow: "CUP.JS", title: "IF IT REMEMBERS", sub: "Persistent logic. Connected components."};
-  if (s < 45) return {eyebrow: "LIVE DATA", title: "934,367", sub: "Signals processed in real time"};
-  if (s < 55) return {eyebrow: "INFRASTRUCTURE", title: "BUILT TO SCALE", sub: "A powerful engine behind every experience"};
-  if (s < 65) return {eyebrow: "THEN", title: "DESIGN. BUILD. LAUNCH.", sub: "One workflow from start to finish"};
-  return {eyebrow: "THE RESULT", title: "YOUR WEBSITE, REIMAGINED", sub: "A complete digital experience"};
-};
+const Loop=({f}:{f:number})=><group position={[0,.05,-1.6]} rotation={[0,0,Math.sin(f*.025)*.04]}>
+ <mesh><torusGeometry args={[1.35,.06,10,96]}/>{glow("#7de52b")}</mesh>
+ {["WRITE","FIX","READ","RUN"].map((v,i)=><group key={v} position={[Math.cos(i*Math.PI/2)*1.45,Math.sin(i*Math.PI/2)*1.45,.1]}>
+  <mesh><boxGeometry args={[.9,.43,.16]}/>{metal("#182329")}</mesh><mesh position={[0,0,.1]}><boxGeometry args={[.78,.035,.025]}/>{glow()}</mesh>
+ </group>)}
+</group>;
 
-export const OriginalRebuild: React.FC = () => {
-  const frame = useCurrentFrame();
-  const {fps, width, height} = useVideoConfig();
-  const second = frame / fps;
-  const shot = Math.floor(second / 5);
-  const local = (second % 5) / 5;
-  const fade = Math.min(interpolate(local, [0, .16], [0, 1], clamp), interpolate(local, [.82, 1], [1, 0], clamp));
-  const cap = captionFor(second);
-  const cameraZ = interpolate(second, [0, 70], [9.5, 7.6], {easing: Easing.inOut(Easing.cubic), ...clamp});
-  return <div style={{flex: 1, position: "relative", overflow: "hidden", background: dark, fontFamily: "Arial, Helvetica, sans-serif"}}>
-    <ThreeCanvas width={width} height={height} camera={{position: [0, .35, cameraZ], fov: 42, near: .1, far: 100}} style={{width: "100%", height: "100%"}}>
-      <SceneWorld frame={frame} second={second}/>
-    </ThreeCanvas>
-    <div style={{position: "absolute", inset: 0, pointerEvents: "none", background: "linear-gradient(180deg,rgba(0,0,0,.68),transparent 25%,transparent 62%,rgba(0,0,0,.8))"}}/>
-    <div style={{position: "absolute", top: 94, left: 68, right: 68, display: "flex", justifyContent: "space-between", color: "rgba(224,255,215,.72)", fontSize: 17, letterSpacing: 4, fontWeight: 700}}>
-      <span>BUILD / 3D SYSTEM</span><span>VOL. 001</span>
-    </div>
-    <div style={{position: "absolute", top: "16%", left: 56, right: 56, textAlign: "center", opacity: fade}}>
-      <div style={{fontSize: 19, letterSpacing: 8, color: lime, fontWeight: 800, marginBottom: 22}}>{cap.eyebrow}</div>
-      <div style={{fontSize: cap.title.length > 23 ? 48 : 68, lineHeight: 1.04, color: "#fff", fontWeight: 900, letterSpacing: -1.8, textShadow: "0 5px 35px rgba(0,0,0,.85)"}}>{cap.title}</div>
-      <div style={{fontSize: 21, color: "rgba(238,247,239,.8)", letterSpacing: 1.4, marginTop: 22}}>{cap.sub}</div>
-    </div>
-    <div style={{position: "absolute", bottom: 112, left: 68, right: 68, display: "flex", justifyContent: "space-between", color: "rgba(226,255,218,.7)", fontSize: 15, letterSpacing: 3}}>
-      <span>REMOTION × THREE.JS</span><span>{second.toFixed(1)} / 70.0 SEC</span>
-    </div>
-    <div style={{position: "absolute", bottom: 82, left: 68, right: 68, height: 3, background: "rgba(255,255,255,.16)"}}>
-      <div style={{height: "100%", width: `${(frame / 2099) * 100}%`, background: green, boxShadow: "0 0 16px #83ff35"}}/>
-    </div>
-    <div style={{position: "absolute", right: 68, bottom: 140, color: "rgba(255,255,255,.36)", fontSize: 12, letterSpacing: 3}}>SHOT {String(shot + 1).padStart(2, "0")} / 14</div>
-  </div>;
+const Terminal=({f,connected=false}:{f:number;connected?:boolean})=><group position={[0,.1,-1.8]} rotation={[0,Math.sin(f*.015)*.12,0]}>
+ <mesh><boxGeometry args={[3.8,2.7,.2]}/>{metal("#121a1e")}</mesh>
+ <mesh position={[0,.72,.13]}><boxGeometry args={[3.55,.48,.06]}/>{glow(connected?"#8cff24":"#a7b3b0")}</mesh>
+ {Array.from({length:5},(_,i)=><mesh key={i} position={[-.95,-.05-i*.37,.14]}><boxGeometry args={[1.8-(i%2)*.4,.045,.025]}/><meshBasicMaterial color={connected?"#9bff32":"#d5e0dc"}/></mesh>)}
+ <mesh position={[0,-.95,.18]}><boxGeometry args={[1.4,.32,.05]}/><meshBasicMaterial color={connected?"#69d820":"#a7194e"}/></mesh>
+</group>;
+
+const Web=({f}:{f:number})=><group position={[0,.1,-2]} rotation={[0,Math.sin(f*.01)*.12,0]}>
+ <mesh><boxGeometry args={[4.2,3,.18]}/>{metal("#1b2528")}</mesh>
+ <mesh position={[0,0,.11]}><planeGeometry args={[3.95,2.76]}/><meshBasicMaterial color="#eee9dc"/></mesh>
+ <mesh position={[0,1.1,.14]}><boxGeometry args={[3.95,.42,.025]}/><meshBasicMaterial color="#15221e"/></mesh>
+ <mesh position={[-.8,.15,.15]}><boxGeometry args={[1.75,1.25,.025]}/><meshBasicMaterial color="#b5a27d"/></mesh>
+ <mesh position={[.95,.25,.16]}><boxGeometry args={[1.25,.11,.025]}/><meshBasicMaterial color="#283a2f"/></mesh>
+ <mesh position={[.95,-.52,.16]}><boxGeometry args={[.8,.25,.04]}/>{glow("#8cd92c")}</mesh>
+</group>;
+
+function ObjectScene({s,f}:{s:number;f:number}) {
+ if(s<3.5)return <Gpu f={f}/>; if(s<6.2)return <group><Chip f={f}/></group>;
+ if(s<10.5)return <Chip f={f}/>; if(s<14.5)return <Terminal f={f}/>;
+ if(s<19.2)return <Cup f={f}/>; if(s<21.5)return <Cup f={f} moon/>;
+ if(s<25.5)return <Web f={f}/>; if(s<29.5)return <Files f={f}/>;
+ if(s<33.2)return <Lens f={f}/>; if(s<36.5)return <Files f={f} done/>;
+ if(s<40.5)return <Neural f={f}/>; if(s<43.5)return <Chip f={f}/>;
+ if(s<47)return <Neural f={f}/>; if(s<50.5)return <Loop f={f}/>;
+ if(s<54.5)return <Terminal f={f}/>; if(s<58)return <Terminal f={f} connected/>;
+ if(s<61)return <Chip f={f}/>; return <Web f={f}/>;
+}
+
+const caps=[
+[0,3.5,"NVIDIA JUST ARMED","EVERY DEVELOPER","A free alternative to Claude Code"],
+[3.5,6.2,"A FREE ALTERNATIVE","TO CLAUDE CODE","Meet the open model behind it"],
+[6.2,10.5,"THE AI IS CALLED","NEMOTRON 3 ULTRA","Inside OpenCode"],
+[10.5,14.5,"INSIDE OPENCODE","OPEN-SOURCE AI CODING","A free, open-source tool that works like Claude Code"],
+[14.5,19.2,"YOU TYPE ONE SENTENCE","MAKE A 3D WEBSITE","For a coffee shop on the Moon"],
+[19.2,21.5,"TURN IT INTO","A WHOLE WEBSITE","From one simple prompt"],
+[21.5,25.5,"THE AI DOESN'T WRITE IT IN ONE GO","IT WORKS THROUGH A TO-DO LIST","Planning each step before it builds"],
+[25.5,29.5,"FIRST IT WRITES THE FILES","INDEX · HEADLINE · CUP · BEANS · MENU","Then it builds the page structure"],
+[29.5,33.2,"THEN IT READS WHAT BROKE","MISSING FILE. TYPO. BAD TEXTURE.","It finds the issue and fixes it"],
+[33.2,36.5,"IT FIXES IT","AND TICKS THE BOX","The task list moves forward"],
+[36.5,40.5,"IF IT REMEMBERS EVERYTHING","EVERY FILE. EVERY ERROR.","A context window built for long coding tasks"],
+[40.5,43.5,"NEMOTRON 3 ULTRA","UP TO 1 MILLION TOKENS","Enough context for a big codebase"],
+[43.5,47,"MORE WORK PER RUN","5× THROUGHPUT","Compared with other open models"],
+[47,50.5,"AN AGENTIC CODING LOOP","WRITE · FIX · READ · RUN","It repeats until the job is done"],
+[50.5,54.5,"SETTING IT UP","TAKES THREE STEPS","Install OpenCode with one command"],
+[54.5,58,"TYPE /CONNECT","PASTE A FREE API KEY","Connect your model provider"],
+[58,61,"THEN PICK","NEMOTRON 3 ULTRA","Choose the model for your coding agent"],
+[61,65,"OPEN MODELS CAN GO FURTHER","STRONG CODING PERFORMANCE","Compare models across real coding tasks"],
+[65,67.2,"ONE SENTENCE","A WHOLE WEBSITE OUT","And it costs far less than you expect"],
+[67.2,70.1,"COMMENT “AI”","I'LL DM YOU THE STEP-BY-STEP SETUP","Install OpenCode · connect a free key · pick Nemotron 3 Ultra"]
+] as const;
+
+export const OriginalRebuild:React.FC=()=>{
+ const f=useCurrentFrame(),{fps,width,height}=useVideoConfig(),s=f/fps;
+ const cap=caps.find(c=>s>=c[0]&&s<c[1])??caps[caps.length-1];
+ const local=(s-cap[0])/(cap[1]-cap[0]);
+ const opacity=Math.min(interpolate(local,[0,.1],[0,1],cl),interpolate(local,[.88,1],[1,0],cl));
+ const z=interpolate(s,[0,70],[9.2,7.6],{easing:Easing.inOut(Easing.cubic),...cl});
+ const gesture=s<10?1:s<25?2:s<47?1:2;
+ return <div style={{flex:1,position:"relative",overflow:"hidden",background:D,fontFamily:"Arial,Helvetica,sans-serif"}}>
+  <ThreeCanvas width={width} height={height} camera={{position:[0,.25,z],fov:43,near:.1,far:100}} style={{width:"100%",height:"100%"}}>
+   <Hall f={f}/><ObjectScene s={s} f={f}/><Guy f={f} g={gesture}/>
+  </ThreeCanvas>
+  <div style={{position:"absolute",inset:0,pointerEvents:"none",background:"linear-gradient(180deg,rgba(0,0,0,.62),transparent 23%,transparent 66%,rgba(0,0,0,.76))"}}/>
+  <div style={{position:"absolute",top:72,left:58,right:58,display:"flex",justifyContent:"space-between",color:"rgba(230,255,221,.78)",fontSize:15,fontWeight:800,letterSpacing:3}}><span>NVIDIA / NEMOTRON 3 ULTRA</span><span>OPEN SOURCE AI</span></div>
+  <div style={{position:"absolute",top:"12.5%",left:42,right:42,textAlign:"center",opacity}}>
+   <div style={{fontSize:17,letterSpacing:5,color:G,fontWeight:900,marginBottom:16,textShadow:"0 2px 15px #000"}}>{cap[2]}</div>
+   <div style={{fontSize:cap[3].length>29?38:cap[3].length>21?46:58,lineHeight:1.04,color:"#fff",fontWeight:900,letterSpacing:-1.3,textShadow:"0 4px 26px rgba(0,0,0,.95)"}}>{cap[3]}</div>
+   <div style={{fontSize:19,color:"rgba(246,250,242,.9)",letterSpacing:.5,marginTop:16,textShadow:"0 2px 14px #000"}}>{cap[4]}</div>
+  </div>
+  <div style={{position:"absolute",bottom:86,left:58,right:58,display:"flex",justifyContent:"space-between",color:"rgba(230,255,221,.72)",fontSize:13,letterSpacing:2}}><span>OPENCODE × NEMOTRON</span><span>{s.toFixed(1)} / 70.0 SEC</span></div>
+  <div style={{position:"absolute",bottom:62,left:58,right:58,height:3,background:"rgba(255,255,255,.18)"}}><div style={{height:"100%",width:(f/2100*100)+"%",background:G,boxShadow:"0 0 15px #8cff26"}}/></div>
+ </div>;
 };
