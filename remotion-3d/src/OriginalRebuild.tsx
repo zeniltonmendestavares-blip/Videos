@@ -133,7 +133,7 @@ const caps=[
 [58,61,"THEN PICK","NEMOTRON 3 ULTRA","Choose the model for your coding agent"],
 [61,65,"OPEN MODELS CAN GO FURTHER","STRONG CODING PERFORMANCE","Compare models across real coding tasks"],
 [65,67.2,"ONE SENTENCE","A WHOLE WEBSITE OUT","And it costs far less than you expect"],
-[67.2,70.1,"COMMENT “AI”","I'LL DM YOU THE STEP-BY-STEP SETUP","Install OpenCode · connect a free key · pick Nemotron 3 Ultra"]
+[67.2,70.1,"FOLLOW + COMMENT “AI”","I'LL DM YOU THE STEP-BY-STEP SETUP","Follow this account and comment AI to receive the setup guide"]
 ] as const;
 
 export const OriginalRebuild:React.FC=()=>{
@@ -141,11 +141,15 @@ export const OriginalRebuild:React.FC=()=>{
  const cap=caps.find(c=>s>=c[0]&&s<c[1])??caps[caps.length-1];
  const local=(s-cap[0])/(cap[1]-cap[0]);
  const opacity=Math.min(interpolate(local,[0,.1],[0,1],cl),interpolate(local,[.88,1],[1,0],cl));
- const z=interpolate(s,[0,70],[9.2,7.6],{easing:Easing.inOut(Easing.cubic),...cl});
+ const z=interpolate(s,[0,70],[9.2,7.6],{easing:Easing.inOut(Easing.cubic),...cl})+Math.sin(f*.045)*.22;
+ const camX=Math.sin(f*.012)*.28+Math.sin(f*.043)*.07;
+ const camY=.25+Math.sin(f*.019)*.12;
+ const stageScale=1+Math.sin(f*.06)*.035;
+ const stageTilt=Math.sin(f*.022)*.045;
  const gesture=s<10?1:s<25?2:s<47?1:2;
  return <div style={{flex:1,position:"relative",overflow:"hidden",background:D,fontFamily:"Arial,Helvetica,sans-serif"}}>
-  <ThreeCanvas width={width} height={height} camera={{position:[0,.25,z],fov:43,near:.1,far:100}} style={{width:"100%",height:"100%"}}>
-   <Hall f={f}/><ObjectScene s={s} f={f}/><Guy f={f} g={gesture}/>
+  <ThreeCanvas width={width} height={height} camera={{position:[camX,camY,z],fov:43,near:.1,far:100}} style={{width:"100%",height:"100%"}}>
+   <Hall f={f}/><group rotation={[stageTilt,Math.sin(f*.016)*.055,Math.sin(f*.012)*.025]} scale={stageScale}><ObjectScene s={s} f={f}/></group><Guy f={f} g={gesture}/>
   </ThreeCanvas>
   <div style={{position:"absolute",inset:0,pointerEvents:"none",background:"linear-gradient(180deg,rgba(0,0,0,.62),transparent 23%,transparent 66%,rgba(0,0,0,.76))"}}/>
   <div style={{position:"absolute",top:72,left:58,right:58,display:"flex",justifyContent:"space-between",color:"rgba(230,255,221,.78)",fontSize:15,fontWeight:800,letterSpacing:3}}><span>NVIDIA / NEMOTRON 3 ULTRA</span><span>OPEN SOURCE AI</span></div>
